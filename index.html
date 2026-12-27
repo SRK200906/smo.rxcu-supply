@@ -124,41 +124,100 @@
       appearance: textfield;
     }
 
+    /* ================= อนิเมชั่นการเปลี่ยนหน้า (Page Transitions) ================= */
+    @keyframes pageFadeSlideIn {
+      0% {
+        opacity: 0;
+        transform: translateY(14px) scale(0.99);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .page-transition-enter {
+      animation: pageFadeSlideIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      will-change: opacity, transform;
+    }
+
+    /* อนิเมชั่นสำหรับสลับหน้าย่อย (Sub-view) ในเมนูแอดมิน */
+    @keyframes subViewFadeIn {
+      0% {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .subview-transition-enter {
+      animation: subViewFadeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      will-change: opacity, transform;
+    }
+
+    /* อนิเมชั่นสำหรับ Modal (<dialog>) เวลาเปิดใช้งาน */
+    dialog[open] {
+      animation: modalPopIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes modalPopIn {
+      0% {
+        opacity: 0;
+        transform: scale(0.95) translateY(8px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    dialog::backdrop {
+      animation: backdropFadeIn 0.25s ease forwards;
+    }
+
+    @keyframes backdropFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
     /* ================= สไตล์สำหรับพิมพ์และเซฟเป็น Vector PDF แท้ ================= */
-@media print {
-  @page {
-    size: A4 portrait;
-    margin: 8mm 10mm;
-  }
-  html, body {
-    background: #ffffff !important;
-    color: #000000 !important;
-    height: auto !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    overflow: visible !important;
-    -webkit-print-color-adjust: exact !important;
-    print-color-adjust: exact !important;
-  }
-  /* ซ่อนองค์ประกอบอื่นๆ ทั้งหมดในหน้าเว็บไม่ให้ลอยมาติด */
-  body > *:not(#printContainer) {
-    display: none !important;
-  }
-  #printContainer, #printContainer * {
-    visibility: visible !important;
-  }
-  #printContainer {
-    display: block !important;
-    position: absolute !important;
-    left: 0 !important;
-    top: 0 !important;
-    width: 100% !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    background: #ffffff !important;
-    color: #000000 !important;
-  }
-}
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 8mm 10mm;
+      }
+      html, body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      /* ซ่อนองค์ประกอบอื่นๆ ทั้งหมดในหน้าเว็บไม่ให้ลอยมาติด */
+      body > *:not(#printContainer) {
+        display: none !important;
+      }
+      #printContainer, #printContainer * {
+        visibility: visible !important;
+      }
+      #printContainer {
+        display: block !important;
+        position: absolute !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+    }
   </style>
 </head>
 <body class="min-h-full flex flex-col antialiased selection:bg-emerald-800 selection:text-white">
@@ -166,7 +225,7 @@
   <!-- พื้นที่สำหรับพิมพ์ใบยืม A4 แบบฝังในหน้า (Vector Print & Save as PDF Container) -->
   <div id="printContainer" class="hidden"></div>
 
-    <!-- ================= MODAL แจ้งเตือนย้ายแพลตฟอร์ม (แสดงสำหรับทุกคนรวมถึงคนที่ล็อกอินค้างไว้) ================= -->
+  <!-- ================= MODAL แจ้งเตือนย้ายแพลตฟอร์ม ================= -->
   <dialog id="personnelNoticeModal" class="p-0 backdrop:bg-slate-900/85 rounded-3xl shadow-2xl max-w-md w-[92vw] border border-amber-300/40 dark:border-amber-700/50 overflow-hidden">
     <div class="p-5 sm:p-6 space-y-4 bg-white dark:bg-[#12231b] text-slate-800 dark:text-slate-100">
       
@@ -224,33 +283,31 @@
         </span>
       </div>
 
-
-        <!-- Login Form (แบบเดิมสำรอง) -->
-        <div id="gateLoginForm" class="space-y-3.5 text-xs">
-          <div>
-            <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">รหัสนิสิต / ประจำตัวประชาชน <span class="text-rose-500">*</span></label>
-            <div class="relative">
-              <i class="fa-solid fa-id-card absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
-              <input type="text" id="gateLoginId" placeholder="ADMIN Portal" class="w-full pl-9 pr-3 py-2.5 bg-slate-50 dark:bg-[#0a1510] border border-slate-200 dark:border-emerald-900/50 rounded-xl focus:bg-white dark:focus:bg-[#12231b] focus:outline-none focus:border-emerald-600 font-medium text-slate-800 dark:text-slate-100" />
-            </div>
+      <!-- Login Form (แบบเดิมสำรอง) -->
+      <div id="gateLoginForm" class="p-6 space-y-3.5 text-xs">
+        <div>
+          <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">รหัสนิสิต / ประจำตัวประชาชน <span class="text-rose-500">*</span></label>
+          <div class="relative">
+            <i class="fa-solid fa-id-card absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+            <input type="text" id="gateLoginId" placeholder="ADMIN Portal" class="w-full pl-9 pr-3 py-2.5 bg-slate-50 dark:bg-[#0a1510] border border-slate-200 dark:border-emerald-900/50 rounded-xl focus:bg-white dark:focus:bg-[#12231b] focus:outline-none focus:border-emerald-600 font-medium text-slate-800 dark:text-slate-100" />
           </div>
+        </div>
 
-          <div>
-            <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">ชื่อจริง (ไม่ต้องระบุคำนำหน้า) <span class="text-rose-500">*</span></label>
-            <div class="relative">
-              <i class="fa-solid fa-user absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
-              <input type="text" id="gateLoginName" placeholder="ADMIN Portal" class="w-full pl-9 pr-3 py-2.5 bg-slate-50 dark:bg-[#0a1510] border border-slate-200 dark:border-emerald-900/50 rounded-xl focus:bg-white dark:focus:bg-[#12231b] focus:outline-none focus:border-emerald-600 font-medium text-slate-800 dark:text-slate-100" />
-            </div>
+        <div>
+          <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">ชื่อจริง (ไม่ต้องระบุคำนำหน้า) <span class="text-rose-500">*</span></label>
+          <div class="relative">
+            <i class="fa-solid fa-user absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+            <input type="text" id="gateLoginName" placeholder="ADMIN Portal" class="w-full pl-9 pr-3 py-2.5 bg-slate-50 dark:bg-[#0a1510] border border-slate-200 dark:border-emerald-900/50 rounded-xl focus:bg-white dark:focus:bg-[#12231b] focus:outline-none focus:border-emerald-600 font-medium text-slate-800 dark:text-slate-100" />
           </div>
+        </div>
 
-          <button id="btnGateLogin" onclick="executeGateLogin()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#10231a] to-[#204434] hover:opacity-95 text-white font-bold text-xs shadow-md transition-all active:scale-[0.98] mt-1 flex items-center justify-center gap-2">
-            <span>เข้าสู่ระบบ</span>
-            <i class="fa-solid fa-arrow-right text-xs"></i>
-          </button>
+        <button id="btnGateLogin" onclick="executeGateLogin()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#10231a] to-[#204434] hover:opacity-95 text-white font-bold text-xs shadow-md transition-all active:scale-[0.98] mt-1 flex items-center justify-center gap-2">
+          <span>เข้าสู่ระบบ</span>
+          <i class="fa-solid fa-arrow-right text-xs"></i>
+        </button>
       </div>
     </div>
-</section>
-        
+  </section>
 
   <!-- ================= MAIN APP WRAPPER ================= -->
   <div id="appMainWrapper" class="hidden min-h-screen flex flex-col pb-24 md:pb-0">
@@ -865,7 +922,7 @@
           <h4 id="detailTitle" class="font-bold text-sm text-slate-800 dark:text-slate-100"></h4>
           <p id="detailId" class="text-slate-400 font-mono text-[11px]"></p>
           <div class="pt-1 space-y-1 text-slate-600 dark:text-slate-300">
-            <p><b>🏷️️ หมวดหมู่:</b> <span id="detailCategory">-</span></p>
+            <p><b>🏷 หมวดหมู่:</b> <span id="detailCategory">-</span></p>
             <p><b>🎨 สี/ลาย:</b> <span id="detailColor">-</span></p>
             <p><b>📏 ขนาด:</b> <span id="detailSize">-</span></p>
             <p><b>📦 ทั้งหมด:</b> <span id="detailTotal">-</span></p>
@@ -1381,11 +1438,11 @@
       if (startDateEl) startDateEl.value = today;
       if (endDateEl) endDateEl.value = today;
 
-      // เริ่มต้นระบบ LINE LIFF (ต้องรันหลังจากตั้งค่า UI เรียบร้อย และไม่ลบ URL params ก่อนเวลาอันควร)
+      // เริ่มต้นระบบ LINE LIFF
       initLiffSDK();
     });
 
-    // --- LINE LIFF INTEGRATION ENGINE (STABLE & DEBUG-FRIENDLY) ---
+    // --- LINE LIFF INTEGRATION ENGINE ---
     function initLiffSDK() {
       if (typeof liff === 'undefined') {
         console.warn("ไม่พบ LIFF SDK บนหน้าเว็บ");
@@ -1401,7 +1458,6 @@
 
       liff.init({ liffId: LIFF_ID })
         .then(function() {
-          // เมื่อ LIFF init เสร็จสมบูรณ์แล้ว จึงค่อยล้าง ?code=... ออกจาก URL เพื่อความสะอาดตา
           if (window.location.search && (window.location.search.indexOf('code=') !== -1 || window.location.search.indexOf('liffClientId=') !== -1)) {
             try {
               var cleanUrl = window.location.origin + window.location.pathname;
@@ -1429,7 +1485,6 @@
             if (name) name.innerText = profile.displayName || 'LINE User';
             if (btnText) btnText.innerText = 'ดำเนินการต่อด้วย ' + (profile.displayName || 'LINE');
 
-            // หากยังไม่ได้ล็อกอินในระบบคลังพัสดุ ให้ตรวจสอบ LINE UID กับฐานข้อมูลทันที
             if (!currentUser) {
               verifyLineUserDirect(currentLineUid, profile);
             } else if (currentUser && currentUser.id && (!currentUser.lineUid || currentUser.lineUid !== currentLineUid)) {
@@ -1440,7 +1495,6 @@
         .catch(function(err) {
           console.error("LIFF init error:", err);
           updateLineStatusUI(false);
-          // แสดงข้อความ error แจ้งเตือนบนหน้าจอเพื่อไม่ให้ผู้ใช้สับสน
           if (window.location.search && window.location.search.indexOf('code=') !== -1) {
             showToast('เชื่อมต่อ LINE ไม่สำเร็จ: ' + (err.message || 'กรุณาลองใหม่อีกครั้ง'), 'error');
           }
@@ -1590,7 +1644,6 @@
       var nextTask = apiRequestQueue.shift();
       nextTask(function() {
         isApiRequestRunning = false;
-        // หน่วงเวลา 120ms ระหว่างคำขอ เพื่อไม่ให้ Google Apps Script เกิด Rate Limit หรือ CORS Drop
         setTimeout(processNextApiRequest, 120);
       });
     }
@@ -1678,7 +1731,6 @@
       }
     };
 
-    // ⭐ ประกาศตัวแปร GAS เป็น Promise Alias ป้องกัน "GAS is not defined"
     const GAS = {
       run: function(fnName, ...args) {
         return new Promise(function(resolve, reject) {
@@ -1737,8 +1789,6 @@
       document.getElementById('authGateSection').classList.add('hidden');
       document.getElementById('appMainWrapper').classList.remove('hidden');
       updateUserDisplay();
-      
-      // ดึงข้อมูลรายการอุปกรณ์และหมวดหมู่ทั้งหมดใน 1 คำขอเดียว
       fetchBootstrapData(false);
       showHomeView();
     }
@@ -1750,15 +1800,15 @@
       var formReg = document.getElementById('gateRegisterForm');
 
       if (mode === 'LOGIN') {
-        tabLogin.className = 'flex-1 py-2 rounded-xl bg-white dark:bg-[#1b3327] shadow-sm text-[#183327] dark:text-[#f2e6d0] font-bold transition-all';
-        tabReg.className = 'flex-1 py-2 rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 font-medium transition-all';
-        formLogin.classList.remove('hidden');
-        formReg.classList.add('hidden');
+        if (tabLogin) tabLogin.className = 'flex-1 py-2 rounded-xl bg-white dark:bg-[#1b3327] shadow-sm text-[#183327] dark:text-[#f2e6d0] font-bold transition-all';
+        if (tabReg) tabReg.className = 'flex-1 py-2 rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 font-medium transition-all';
+        if (formLogin) formLogin.classList.remove('hidden');
+        if (formReg) formReg.classList.add('hidden');
       } else {
-        tabReg.className = 'flex-1 py-2 rounded-xl bg-white dark:bg-[#1b3327] shadow-sm text-[#183327] dark:text-[#f2e6d0] font-bold transition-all';
-        tabLogin.className = 'flex-1 py-2 rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 font-medium transition-all';
-        formReg.classList.remove('hidden');
-        formLogin.classList.add('hidden');
+        if (tabReg) tabReg.className = 'flex-1 py-2 rounded-xl bg-white dark:bg-[#1b3327] shadow-sm text-[#183327] dark:text-[#f2e6d0] font-bold transition-all';
+        if (tabLogin) tabLogin.className = 'flex-1 py-2 rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 font-medium transition-all';
+        if (formReg) formReg.classList.remove('hidden');
+        if (formLogin) formLogin.classList.add('hidden');
       }
     }
 
@@ -1782,8 +1832,10 @@
             if (!res.isRegistered) {
               showToast('ย้ายระบบไปที่ smorxcu.com', 'warning');
               switchGateAuthMode('REGISTER');
-              document.getElementById('gateRegId').value = id;
-              document.getElementById('gateRegFirstName').value = name;
+              var regId = document.getElementById('gateRegId');
+              var regName = document.getElementById('gateRegFirstName');
+              if (regId) regId.value = id;
+              if (regName) regName.value = name;
             } else {
               currentUser = res.user;
               localStorage.setItem('smo_rx_user', JSON.stringify(currentUser));
@@ -1875,28 +1927,40 @@
       if (mDock) mDock.className = 'max-w-md mx-auto grid ' + (isAdmin ? 'grid-cols-5' : 'grid-cols-4') + ' items-center text-center';
     }
 
+    // --- ฟังก์ชันช่วยเล่นอนิเมชั่นตอนเปลี่ยนหน้า ---
+    function switchPageWithAnimation(targetViewId) {
+      var views = ['homeView', 'storeView', 'cartView', 'trackingView', 'adminView'];
+      
+      views.forEach(function(id) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        if (id === targetViewId) {
+          el.classList.remove('hidden');
+          // รีเซ็ตคลาสเพื่อให้ animation เล่นซ้ำได้ทุกครั้งที่กดกลับมาหน้านี้
+          el.classList.remove('page-transition-enter');
+          void el.offsetWidth; // บังคับให้เบราว์เซอร์ reflow
+          el.classList.add('page-transition-enter');
+        } else {
+          el.classList.add('hidden');
+          el.classList.remove('page-transition-enter');
+        }
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
     // --- NAVIGATION VIEW SWITCHER ---
     function showHomeView() {
       currentActiveView = 'HOME';
-      document.getElementById('homeView').classList.remove('hidden');
-      document.getElementById('storeView').classList.add('hidden');
-      document.getElementById('cartView').classList.add('hidden');
-      document.getElementById('trackingView').classList.add('hidden');
-      document.getElementById('adminView').classList.add('hidden');
+      switchPageWithAnimation('homeView');
       updateNavActiveClass('HOME');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
       refreshHomeDashboard();
     }
 
     function showStoreView(filterCategory) {
       currentActiveView = 'STORE';
-      document.getElementById('homeView').classList.add('hidden');
-      document.getElementById('storeView').classList.remove('hidden');
-      document.getElementById('cartView').classList.add('hidden');
-      document.getElementById('trackingView').classList.add('hidden');
-      document.getElementById('adminView').classList.add('hidden');
+      switchPageWithAnimation('storeView');
       updateNavActiveClass('STORE');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
 
       if (filterCategory) {
         var catSelect = document.getElementById('categoryFilter');
@@ -1910,26 +1974,16 @@
     function showTrackingView() {
       if (!currentUser) return lockToAuthGate();
       currentActiveView = 'TRACK';
-      document.getElementById('homeView').classList.add('hidden');
-      document.getElementById('storeView').classList.add('hidden');
-      document.getElementById('cartView').classList.add('hidden');
-      document.getElementById('trackingView').classList.remove('hidden');
-      document.getElementById('adminView').classList.add('hidden');
+      switchPageWithAnimation('trackingView');
       updateNavActiveClass('TRACK');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
       loadTrackingData();
     }
 
     function showCartView() {
       if (!currentUser) return lockToAuthGate();
       currentActiveView = 'CART';
-      document.getElementById('homeView').classList.add('hidden');
-      document.getElementById('storeView').classList.add('hidden');
-      document.getElementById('cartView').classList.remove('hidden');
-      document.getElementById('trackingView').classList.add('hidden');
-      document.getElementById('adminView').classList.add('hidden');
+      switchPageWithAnimation('cartView');
       updateNavActiveClass('CART');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
       renderCartPage();
     }
 
@@ -1940,13 +1994,8 @@
         return;
       }
       currentActiveView = 'ADMIN';
-      document.getElementById('homeView').classList.add('hidden');
-      document.getElementById('storeView').classList.add('hidden');
-      document.getElementById('cartView').classList.add('hidden');
-      document.getElementById('trackingView').classList.add('hidden');
-      document.getElementById('adminView').classList.remove('hidden');
+      switchPageWithAnimation('adminView');
       updateNavActiveClass('ADMIN');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
       loadAdminData();
     }
 
@@ -2524,13 +2573,23 @@
       var btnTxt = document.getElementById('txtSwitchAdminSubView');
 
       if (currentAdminSubView === 'MONITOR') {
-        monitorView.classList.remove('hidden');
         manageView.classList.add('hidden');
+        manageView.classList.remove('subview-transition-enter');
+        
+        monitorView.classList.remove('hidden', 'subview-transition-enter');
+        void monitorView.offsetWidth;
+        monitorView.classList.add('subview-transition-enter');
+
         if (btnTxt) btnTxt.innerText = 'เข้าสู่หน้าตรวจบิล & จัดการ';
         renderAdminMonitorStats();
       } else {
         monitorView.classList.add('hidden');
-        manageView.classList.remove('hidden');
+        monitorView.classList.remove('subview-transition-enter');
+
+        manageView.classList.remove('hidden', 'subview-transition-enter');
+        void manageView.offsetWidth;
+        manageView.classList.add('subview-transition-enter');
+
         if (btnTxt) btnTxt.innerText = 'กลับหน้ามอนิเตอร์ภาพรวม';
         renderAdminCards();
       }
@@ -2599,10 +2658,6 @@
         }
       });
 
-      var outOfStockCount = allItems.filter(function(i) {
-        return Number(i['จำนวนคงเหลือปัจจุบัน'] || 0) <= 0;
-      }).length;
-
       var pEl = document.getElementById('adminStatPending');
       var aEl = document.getElementById('adminStatActive');
       var oEl = document.getElementById('adminStatOverdue');
@@ -2633,7 +2688,7 @@
         }
       }
 
-      // 2. แสดงอัตราการยืมตามหมวดหมู่ (เรียงจาก % สูงสุดไปต่ำสุด + Accordion ย่อ/ขยาย)
+      // 2. แสดงอัตราการยืมตามหมวดหมู่
       renderAdminCategoryProgress();
     }
 
@@ -2671,7 +2726,6 @@
         catStats[c].items.push(i);
       });
 
-      // จัดเรียงตามเปอร์เซ็นต์การถูกยืมจาก สูง -> ต่ำ
       var sortedCats = Object.keys(catStats).map(function(k) {
         var s = catStats[k];
         var pct = s.total > 0 ? Math.round((s.borrowed / s.total) * 100) : 0;
@@ -2694,7 +2748,6 @@
         var isExpanded = !!expandedCategories[cat.key];
         var chevronClass = isExpanded ? 'fa-chevron-up' : 'fa-chevron-down';
 
-        // รายการย่อยภายในหมวดหมู่
         var subItemsHtml = '';
         if (isExpanded) {
           subItemsHtml = '<div class="mt-3 pt-3 border-t border-slate-200/70 dark:border-emerald-950/80 space-y-2">' +
@@ -2726,7 +2779,6 @@
           '</div>';
         }
 
-        // สีของ Progress Bar ตามอัตราการยืม
         var barGradient = cat.percentage > 70 
           ? 'from-amber-500 to-rose-500' 
           : (cat.percentage > 30 ? 'from-emerald-500 via-amber-400 to-[#c5a880]' : 'from-emerald-600 to-emerald-400');
@@ -2894,11 +2946,9 @@
             '</div>' +
             '<div class="flex flex-wrap items-center gap-2 w-full sm:w-auto shrink-0">' +
               '<div class="flex items-center gap-1 bg-white dark:bg-[#12231b] p-1 rounded-xl border dark:border-emerald-900/60">' +
-                '<span class="text-slate-500 dark:text-slate-400 font-medium text-[11px] pl-1">อนุมัติ:</span>' +
-                                '<div class="flex items-center gap-1 bg-white dark:bg-[#12231b] p-1 rounded-xl border dark:border-emerald-900/60">' +
-                 '<span class="text-slate-500 dark:text-slate-400 font-medium text-[11px] pl-1">อนุมัติ/ปรับจำนวน:</span>' +
-                 '<input type="number" id="approveQty-' + item.rowIndex + '" value="' + item.Quantity + '" min="1" class="w-16 p-1 text-center font-bold text-emerald-800 dark:text-emerald-300 rounded text-xs bg-slate-50 dark:bg-[#0a1510] border border-emerald-300 focus:outline-none focus:ring-1 focus:ring-emerald-500" />' +
-                 '<span class="text-[10px] text-slate-400 pr-1">' + item.EquipmentUnit + '</span>' +
+                '<span class="text-slate-500 dark:text-slate-400 font-medium text-[11px] pl-1">อนุมัติ/ปรับจำนวน:</span>' +
+                '<input type="number" id="approveQty-' + item.rowIndex + '" value="' + item.Quantity + '" min="1" class="w-16 p-1 text-center font-bold text-emerald-800 dark:text-emerald-300 rounded text-xs bg-slate-50 dark:bg-[#0a1510] border border-emerald-300 focus:outline-none focus:ring-1 focus:ring-emerald-500" />' +
+                '<span class="text-[10px] text-slate-400 pr-1">' + item.EquipmentUnit + '</span>' +
               '</div>' +
               '<select id="approveStatus-' + item.rowIndex + '" onchange="handleApproveStatusChange(' + item.rowIndex + ', this.value)" class="p-1.5 bg-white dark:bg-[#12231b] border dark:border-emerald-900/60 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200">' +
                 '<option value="อนุมัติ" selected>🟢 อนุมัติ</option>' +
@@ -2929,10 +2979,7 @@
               '</div>' +
               '<div class="bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 p-1 rounded-xl text-center">' +
                 '<span class="block text-[9px] font-bold text-rose-700 dark:text-rose-400">ชำรุด/สูญหาย:</span>' +
-                '<div class="flex items-center gap-1 bg-white dark:bg-[#12231b] p-1 rounded-xl border dark:border-emerald-900/60">' +
-                 '<span class="text-slate-500 dark:text-slate-400 font-medium text-[11px] pl-1">อนุมัติ/ปรับจำนวน:</span>' +
-                 '<input type="number" id="approveQty-' + item.rowIndex + '" value="' + item.Quantity + '" min="1" class="w-16 p-1 text-center font-bold text-emerald-800 dark:text-emerald-300 rounded text-xs bg-slate-50 dark:bg-[#0a1510] border border-emerald-300 focus:outline-none focus:ring-1 focus:ring-emerald-500" />' +
-                 '<span class="text-[10px] text-slate-400 pr-1">' + item.EquipmentUnit + '</span>' +
+                '<input type="number" id="returnBad-' + item.rowIndex + '" value="0" min="0" max="' + item.Quantity + '" class="w-12 p-0.5 text-center bg-white dark:bg-[#0a1510] border dark:border-emerald-900/60 rounded font-bold text-rose-700 dark:text-rose-400 text-xs" />' +
               '</div>' +
             '</div>';
         }
@@ -3264,8 +3311,6 @@
 
       var htmlContent = 
         '<div style="font-family: \'Kanit\', sans-serif; font-size:13.5px; color:#0f172a; line-height:1.6; width:100%; box-sizing:border-box; background:#ffffff;">' +
-          
-          '<!-- ส่วนหัวเอกสารและตราสัญลักษณ์ -->' +
           '<div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2.5px solid #103824; padding-bottom:12px; margin-bottom:14px;">' +
             '<div style="display:flex; align-items:center; gap:14px;">' +
               logoImgTag +
@@ -3278,8 +3323,6 @@
               'ที่ ' + txId +
             '</div>' +
           '</div>' +
-
-          '<!-- ข้อมูลผู้ยืมและโครงการ -->' +
           '<div style="margin-bottom:14px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:10px 16px; font-size:13px; line-height:1.8;">' +
             '<div style="display:flex; justify-content:space-between; flex-wrap:nowrap; gap:16px;">' +
               '<div style="flex:1;"><b>ผู้ขอยืม:</b> ' + cleanBorrowerName + '</div>' +
@@ -3294,8 +3337,6 @@
               '<div style="width:220px;"><b>กำหนดส่งคืน:</b> ' + thaiReturnDate + '</div>' +
             '</div>' +
           '</div>' +
-
-          '<!-- ตารางรายการพัสดุ -->' +
           '<table style="width:100%; border-collapse:collapse; margin:12px 0; font-size:13px;">' +
             '<thead>' +
               '<tr style="background-color:#f1f5f9; color:#1e293b;">' +
@@ -3308,13 +3349,9 @@
             '</thead>' +
             '<tbody>' + itemsRows + '</tbody>' +
           '</table>' +
-
-          '<!-- ข้อตกลงความรับผิดชอบ -->' +
           '<p style="font-size:11.5px; margin:10px 0 24px 0; color:#475569; line-height:1.6;">' +
             '* ข้าพเจ้าขอรับรองว่าจะดูแลรักษาพัสดุอุปกรณ์ให้อยู่ในสภาพสมบูรณ์ หากเกิดการชำรุด เสียหาย หรือสูญหาย ยินดีรับผิดชอบชดใช้ตามระเบียบงานคลังพัสดุ สโมสรนิสิตฯ ทุกประการ' +
           '</p>' +
-
-          '<!-- ช่องลงนามผู้ยืมและเจ้าหน้าที่ -->' +
           '<div style="display:flex; justify-content:space-between; align-items:flex-start; margin-top:28px; text-align:center; font-size:12.5px; padding:0 20px;">' +
             '<div style="width:270px;">' +
               '<p style="margin:0 0 6px 0; white-space:nowrap;">ลงชื่อ ................................................................ ผู้ยืม</p>' +
@@ -3327,19 +3364,16 @@
               '<p style="margin:0;">วันที่ ........ / .................... / ............</p>' +
             '</div>' +
           '</div>' +
-
         '</div>';
 
       activeReceiptHtmlContent = htmlContent;
 
-      // บรรจุลง In-page Print Container
       var printArea = document.getElementById('printContainer');
       if (printArea) {
         printArea.innerHTML = htmlContent;
         printArea.classList.remove('hidden');
       }
 
-      // เซ็ตข้อมูลและเปิด Action Modal สรุป
       document.getElementById('receiptActionTxId').innerText = 'เลขที่บิล: ' + txId;
       document.getElementById('receiptActionBorrower').innerText = cleanBorrowerName + ' (' + (first.BorrowerID || '-') + ')';
       document.getElementById('receiptActionProject').innerText = first.ProjectGroup || 'ทั่วไป';
@@ -3363,11 +3397,9 @@
       var isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent) || /iPad|iPhone|iPod/.test(navigator.userAgent);
 
       if (isSafari) {
-        // สำหรับ Safari (iOS / macOS): ใช้เทคนิคซ่อนโมดอล ปลดล็อค Layout แล้วพิมพ์ทันที
         var printArea = document.getElementById('printContainer');
         if (printArea) printArea.classList.remove('hidden');
 
-        // ขอ requestAnimationFrame เพื่อให้ Safari วาดหน้าจอทันก่อนสั่ง print
         requestAnimationFrame(function() {
           setTimeout(function() {
             try {
@@ -3384,7 +3416,6 @@
       }
     }
 
-    // ฟังก์ชันเปิดเอกสารเต็มหน้าจอในแท็บใหม่ (รองรับ Safari & LINE Browser 100%)
     function openReceiptInSeparateWindow() {
       if (!activeReceiptHtmlContent) {
         showToast('กรุณากดเลือกบิลที่ต้องการพิมพ์อีกครั้ง', 'warning');
@@ -3396,7 +3427,6 @@
 
       var win = window.open('', '_blank');
       if (!win) {
-        // หาก Safari บล็อกป๊อปอัป ให้พิมพ์ในหน้านี้โดยตรง
         window.print();
         return;
       }
@@ -3858,97 +3888,88 @@
             updateUserDisplay();
             refreshHomeDashboard();
             profileEditModal.close();
-            showToast('อัปเดตข้อมูลโปรไฟล์เรียบร้อยแล้ว', 'success');
+            showToast('อัปเดตข้อมูลโปรไฟล์สำเร็จ', 'success');
           } else {
-            showToast(res ? res.message : 'เกิดข้อผิดพลาดในการบันทึก', 'error');
+            showToast(res ? res.message : 'เกิดข้อผิดพลาดในการบันทึกข้อมูล', 'error');
           }
         })
         .withFailureHandler(function() {
           btn.disabled = false;
           btn.innerText = 'บันทึกข้อมูล';
-          showToast('เกิดข้อผิดพลาดในการเชื่อมต่อเซิร์ฟเวอร์', 'error');
         })
         .updateProfile(payload);
     }
 
-    // --- UI HELPERS & TOAST NOTIFICATION ---
-    function showLoading(show) {
+    // --- UTILITIES ---
+    function showLoading(isShow) {
       var badge = document.getElementById('globalLoadingBadge');
-      if (badge) badge.classList.toggle('hidden', !show);
-      if (!show) stopRefreshIconAnimation();
+      if (badge) badge.classList.toggle('hidden', !isShow);
     }
 
+    function retryLastAction() {
+      if (typeof lastFailedRetryFn === 'function') {
+        lastFailedRetryFn();
+        hideToast();
+      }
+    }
+
+    var toastTimer = null;
     function showToast(msg, type, showRetry) {
       var toast = document.getElementById('toastNotification');
       var inner = document.getElementById('toastInner');
-      var text = document.getElementById('toastMsg');
       var icon = document.getElementById('toastIcon');
+      var msgEl = document.getElementById('toastMsg');
       var retryBtn = document.getElementById('toastRetryBtn');
 
-      text.innerText = msg;
+      msgEl.innerText = msg;
+      
+      var colors = {
+        success: 'bg-emerald-800 border border-emerald-600/30',
+        error: 'bg-rose-800 border border-rose-600/30',
+        warning: 'bg-amber-700 border border-amber-500/30',
+        info: 'bg-slate-800 border border-slate-600/30'
+      };
+      var icons = {
+        success: 'fa-circle-check',
+        error: 'fa-circle-xmark',
+        warning: 'fa-triangle-exclamation',
+        info: 'fa-circle-info'
+      };
 
-      var baseInnerClass = 'p-3.5 rounded-2xl shadow-xl font-medium text-xs flex items-center justify-between text-white gap-2 ';
-      if (type === 'success') {
-        inner.className = baseInnerClass + 'bg-emerald-700';
-        icon.className = 'fa-solid fa-circle-check text-sm';
-      } else if (type === 'error') {
-        inner.className = baseInnerClass + 'bg-rose-600';
-        icon.className = 'fa-solid fa-triangle-exclamation text-sm';
-      } else if (type === 'warning') {
-        inner.className = baseInnerClass + 'bg-amber-600';
-        icon.className = 'fa-solid fa-circle-notch fa-spin text-sm';
-      } else {
-        inner.className = baseInnerClass + 'bg-slate-800';
-        icon.className = 'fa-solid fa-circle-info text-sm';
-      }
+      inner.className = 'p-3.5 rounded-2xl shadow-xl font-medium text-xs flex items-center justify-between text-white gap-2 ' + (colors[type] || colors.info);
+      icon.className = 'fa-solid ' + (icons[type] || icons.info) + ' text-sm';
 
       if (retryBtn) {
         retryBtn.classList.toggle('hidden', !showRetry);
       }
 
       toast.classList.remove('translate-y-10', 'opacity-0', 'pointer-events-none');
-      var duration = showRetry ? 7000 : 4000;
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(hideToast, duration);
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(hideToast, showRetry ? 6000 : 3500);
     }
 
     function hideToast() {
       var toast = document.getElementById('toastNotification');
-      if (toast) toast.classList.add('translate-y-10', 'opacity-0', 'pointer-events-none');
+      toast.classList.add('translate-y-10', 'opacity-0', 'pointer-events-none');
     }
 
-    function retryLastAction() {
-      hideToast();
-      if (typeof lastFailedRetryFn === 'function') {
-        lastFailedRetryFn();
+    // --- ควบคุม Modal แจ้งเตือนบุคลากร ---
+    function closePersonnelNoticeModal() {
+      var modal = document.getElementById('personnelNoticeModal');
+      if (modal && modal.open) {
+        modal.close();
       }
     }
-    // --- ฟังก์ชันเปิด-ปิด POPUP แจ้งเตือนย้ายแพลตฟอร์ม ---
-function openPersonnelNoticeModal() {
-  var modal = document.getElementById('personnelNoticeModal');
-  if (modal && typeof modal.showModal === 'function') {
-    try {
-      modal.showModal();
-    } catch (e) {}
-  }
-}
 
-function closePersonnelNoticeModal() {
-  var modal = document.getElementById('personnelNoticeModal');
-  if (modal && modal.open) {
-    modal.close();
-  }
-}
-
-// สั่งให้แสดงป๊อปอัพทันทีเมื่อโหลดหน้าเว็บหากยังไม่ได้ล็อกอิน
-window.addEventListener('DOMContentLoaded', function() {
-  var session = localStorage.getItem('smo_rx_user');
-  if (!session) {
-    setTimeout(openPersonnelNoticeModal, 400);
-  }
-});
-
-
+    // เปิด Pop-up แจ้งเตือนบุคลากรอัตโนมัติเมื่อเปิดหน้าเว็บ
+    window.addEventListener('load', function() {
+      setTimeout(function() {
+        var noticeModal = document.getElementById('personnelNoticeModal');
+        if (noticeModal && typeof noticeModal.showModal === 'function') {
+          noticeModal.showModal();
+        }
+      }, 250);
+    });
   </script>
 </body>
 </html>
